@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAJ SkySafe</title>
+
+<!-- Leaflet Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #081525;
+    color: white;
+}
+
+header {
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #26384b;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #45d6c5;
+}
+
+.logo span {
+    color: white;
+}
+
+nav {
+    color: #b8c7d9;
+    font-size: 14px;
+    text-align: right;
+}
+
+/* --- TAB NAVIGATION --- */
+.tab-bar {
+    padding: 20px 7% 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    margin-top: 0;
+    width: auto;
+    padding: 11px 22px;
+    border-radius: 8px;
+    background: #12243a;
+    color: #b8c7d9;
+    border: 1px solid #263c55;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tab-btn:hover {
+    background: #1a3552;
+    color: white;
+}
+
+.tab-btn.active {
+    background: #45d6c5;
+    color: #081525;
+    border-color: #45d6c5;
+}
+
+.view-section {
+    display: none;
+}
+
+.view-section.active {
+    display: block;
+}
+/* --- END TAB NAVIGATION --- */
+
+.hero {
+    padding: 40px 7% 30px;
+}
+
+.tag {
+    color: #45d6c5;
+    letter-spacing: 2px;
+    font-size: 12px;
+}
+
+h1 {
+    font-size: 43px;
+    margin: 18px 0;
+}
+
+h1 span {
+    color: #45d6c5;
+}
+
+.hero p {
+    color: #aab9ca;
+    line-height: 1.7;
+    max-width: 600px;
+}
+
+.container {
+    padding: 20px 7% 70px;
+}
+
+.panel {
+    background: #12243a;
+    border: 1px solid #263c55;
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 800px;
+}
+
+.dashboard-panel {
+    background: #12243a;
+    border: 1px solid #263c55;
+    border-radius: 14px;
+    padding: 28px;
+    max-width: 1050px;
+}
+
+.panel h2, .dashboard-panel h2 {
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #9eafc2;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.section-heading {
+    color: #45d6c5;
+    margin-top: 28px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #30475e;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #40536a;
+    background: #0b192a;
+    color: white;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #45d6c5;
+}
+
+button {
+    margin-top: 25px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 7px;
+    background: #45d6c5;
+    color: #081525;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #75eadc;
+}
+
+/* --- MAP SECTION STYLES --- */
+.map-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.map-btn {
+    margin-top: 0;
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    font-size: 13px;
+    background: #1a3552;
+    color: #e6faff;
+    border: 1px solid #45d6c5;
+}
+
+.map-btn:hover {
+    background: #23476d;
+}
+
+#airspace-map {
+    width: 100%;
+    height: 340px;
+    margin-top: 14px;
+    border-radius: 10px;
+    border: 1px solid #40536a;
+    z-index: 1;
+}
+
+.map-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #c5d8e5;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-red { background: #ff4d4d; }
+.dot-yellow { background: #ffd166; }
+.dot-green { background: #35e58b; }
+
+#map-zone-status {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    background: #0b192a;
+    border: 1px solid #30475e;
+    color: #c5d8e5;
+}
+
+.dgca-link-btn {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    padding: 11px 16px;
+    border-radius: 7px;
+    background: rgba(69, 214, 197, 0.12);
+    border: 1px solid #45d6c5;
+    color: #45d6c5;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.dgca-link-btn:hover {
+    background: rgba(69, 214, 197, 0.24);
+}
+/* --- END MAP SECTION STYLES --- */
+
+/* --- DASHBOARD STYLES --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: #0b192a;
+    border: 1px solid #263c55;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+.stat-card .stat-num {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.stat-card .stat-label {
+    font-size: 12px;
+    color: #9eafc2;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.stat-total .stat-num { color: #45d6c5; }
+.stat-safe .stat-num { color: #35e58b; }
+.stat-caution .stat-num { color: #ffd166; }
+.stat-blocked .stat-num { color: #ff6b6b; }
+
+.zone-summary {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.zone-pill {
+    flex: 1;
+    min-width: 140px;
+    background: #142b40;
+    border: 1px solid #30475e;
+    border-radius: 9px;
+    padding: 12px 16px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dash-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.dash-toolbar select {
+    width: auto;
+    min-width: 180px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.dash-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dash-btn {
+    margin-top: 0;
+    width: auto;
+    padding: 9px 15px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+.dash-btn-outline {
+    background: #1a3552;
+    color: #e6faff;
+    border: 1px solid #45d6c5;
+}
+
+.dash-btn-outline:hover {
+    background: #23476d;
+}
+
+.dash-btn-danger {
+    background: rgba(255, 107, 107, 0.15);
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+}
+
+.dash-btn-danger:hover {
+    background: rgba(255, 107, 107, 0.3);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid #263c55;
+    border-radius: 10px;
+    background: #0b192a;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 680px;
+}
+
+th, td {
+    padding: 13px 14px;
+    text-align: left;
+    border-bottom: 1px solid #1e334a;
+}
+
+th {
+    background: #142b40;
+    color: #45d6c5;
+    font-weight: bold;
+}
+
+tr:hover td {
+    background: rgba(69, 214, 197, 0.05);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.badge-green { background: rgba(53, 229, 139, 0.15); color: #35e58b; border: 1px solid #35e58b; }
+.badge-yellow { background: rgba(255, 209, 102, 0.15); color: #ffd166; border: 1px solid #ffd166; }
+.badge-red { background: rgba(255, 107, 107, 0.15); color: #ff6b6b; border: 1px solid #ff6b6b; }
+
+.empty-state {
+    text-align: center;
+    padding: 35px 15px;
+    color: #8295aa;
+    font-size: 14px;
+}
+
+.del-row-btn {
+    margin-top: 0;
+    width: auto;
+    padding: 4px 9px;
+    font-size: 12px;
+    background: transparent;
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+    border-radius: 5px;
+}
+
+.del-row-btn:hover {
+    background: rgba(255, 107, 107, 0.2);
+}
+/* --- END DASHBOARD STYLES --- */
+
+#message {
+    margin-top: 22px;
+    padding: 18px;
+    background: #0b192a;
+    border: 1px solid #45d6c5;
+    border-radius: 10px;
+    color: #e6faff;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+#message:empty {
+    display: none;
+}
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.weather-card {
+    background: #142b40;
+    border: 1px solid #45d6c5;
+    border-radius: 12px;
+    padding: 18px 10px;
+    text-align: center;
+}
+
+.weather-card h3 {
+    color: #45d6c5;
+    font-size: 20px;
+    margin: 5px 0;
+}
+
+.weather-card p {
+    color: #c5d8e5;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.result-section {
+    margin-top: 28px;
+}
+
+.result-section h2 {
+    color: #45d6c5;
+    margin-bottom: 12px;
+}
+
+.result-box {
+    padding: 16px;
+    margin: 12px 0;
+    border-radius: 9px;
+    background: #142b40;
+    border: 1px solid #40536a;
+}
+
+.assessment-status {
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.suitable {
+    color: #35e58b;
+    background: rgba(53, 229, 139, 0.12);
+    border: 1px solid #35e58b;
+}
+
+.caution {
+    color: #ffd166;
+    background: rgba(255, 209, 102, 0.12);
+    border: 1px solid #ffd166;
+}
+
+.not-suitable {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.12);
+    border: 1px solid #ff6b6b;
+}
+
+.info-note {
+    color: #9eafc2;
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.7;
+}
+
+footer {
+    padding: 25px 7%;
+    border-top: 1px solid #26384b;
+    color: #8295aa;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    h1 {
+        font-size: 32px;
+    }
+
+    header {
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav {
+        text-align: left;
+    }
+
+    .tab-bar, .hero, .container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .panel, .dashboard-panel {
+        padding: 20px;
+    }
+
+    .weather-grid {
+        gap: 10px;
+    }
+
+    #airspace-map {
+        height: 280px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        🛡️ SAJ <span>SkySafe</span>
+    </div>
+    <nav>DRONE FLIGHT SAFETY SYSTEM</nav>
+</header>
+
+<!-- TAB NAVIGATION -->
+<div class="tab-bar">
+    <button type="button" class="tab-btn active" id="tab-assessment" onclick="switchTab('assessment')">
+        🛫 Pre-Flight Check
+    </button>
+    <button type="button" class="tab-btn" id="tab-dashboard" onclick="switchTab('dashboard')">
+        📊 Flight Dashboard
+    </button>
+</div>
+
+<!-- VIEW 1: PRE-FLIGHT ASSESSMENT -->
+<div id="view-assessment" class="view-section active">
+
+    <section class="hero">
+        <div class="tag">KNOW BEFORE YOU FLY</div>
+        <h1>Fly Smart. <span>Fly Safe.</span></h1>
+        <p>
+            Check airspace information, permission requirements
+            and weather conditions before flying your drone.
+            Make informed flight decisions with SAJ SkySafe.
+        </p>
+    </section>
+
+    <section class="container">
+        <div class="panel">
+
+            <h2>Pre-Flight Assessment</h2>
+
+            <p class="subtitle">
+                Enter your flight location and drone details.
+            </p>
+
+            <h3 class="section-heading">01. Flight Details</h3>
+
+            <label>Flight Location</label>
+            <input type="text" id="location"
+            placeholder="Enter city or location (e.g. Rohini, Delhi)">
+
+            <label>Drone Name / Model</label>
+            <input type="text" id="drone"
+            placeholder="Enter drone model">
+
+            <h3 class="section-heading">02. Airspace Safety Check</h3>
+
+<!-- INTERACTIVE AIRSPACE MAP -->
+            <div class="map-controls">
+                <button type="button" class="map-btn" onclick="searchLocationOnMap()">
+                    🔍 Find Location on Map
+                </button>
+                <button type="button" class="map-btn" onclick="useMyLocation()">
+                    📍 Use My GPS Location
+                </button>
+            </div>
+
+            <div id="airspace-map"></div>
+
+            <div class="map-legend">
+                <span class="legend-item"><span class="dot dot-red"></span> Red Zone (0–5 km / Restricted)</span>
+                <span class="legend-item"><span class="dot dot-yellow"></span> Yellow Zone (5–12 km Airport)</span>
+                <span class="legend-item"><span class="dot dot-green"></span> Green Zone (Open Area)</span>
+            </div>
+
+            <div id="map-zone-status">
+                Click anywhere on the map, search a location, or use GPS to detect the estimated airspace zone.
+            </div>
+
+            <a class="dgca-link-btn"
+               href="https://digitalsky.dgca.gov.in/"
+               target="_blank"
+               rel="noopener noreferrer">
+                🌐 Open Official DGCA Digital Sky Portal ↗
+            </a>
+            <!-- END INTERACTIVE AIRSPACE MAP -->
+
+            <label>Select Airspace Zone (Auto-filled from Map or Choose Manually)</label>
+            <select id="zone">
+                <option value="">Select zone</option>
+                <option value="green">Green Zone</option>
+                <option value="yellow">Yellow Zone</option>
+                <option value="red">Red Zone</option>
+            </select>
+
+            <label>Have you obtained the required permission?</label>
+            <select id="permission">
+                <option value="">Select an option</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="unsure">Not Sure</option>
+            </select>
+
+            <p class="info-note">
+                Note: The map above shows estimated DGCA zone radii around major Indian airports and key restricted zones.
+                Always double-check temporary restrictions and NOTAMs on the official Digital Sky portal before flying.
+            </p>
+
+            <h3 class="section-heading">03. Weather Safety Check</h3>
+
+            <label>Maximum Wind Speed (km/h)</label>
+            <input type="number" id="wind"
+            placeholder="Example: 25" min="0.1">
+
+            <label>Maximum Wind Gust (km/h)</label>
+            <input type="number" id="gust"
+            placeholder="Example: 35" min="0.1">
+
+            <button onclick="checkDetails()">
+                Start Assessment
+            </button>
+
+            <div id="message"></div>
+
+        </div>
+    </section>
+
+</div>
+
+<!-- VIEW 2: FLIGHT SAFETY DASHBOARD -->
+<div id="view-dashboard" class="view-section">
+
+    <section class="hero">
+        <div class="tag">FLIGHT ANALYTICS & LOGBOOK</div>
+        <h1>Safety <span>Dashboard</span></h1>
+        <p>
+            Track all your pre-flight safety checks, airspace zones, and weather logs in one place.
+            Every assessment is automatically saved in your browser.
+        </p>
+    </section>
+
+    <section class="container">
+        <div class="dashboard-panel">
+
+            <h2>Overview</h2>
+            <p class="subtitle">Summary of your saved pre-flight assessments.</p>
+
+            <!-- 4 KPI STAT CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card stat-total">
+                    <div class="stat-num" id="stat-total">0</div>
+                    <div class="stat-label">Total Checks</div>
+                </div>
+                <div class="stat-card stat-safe">
+                    <div class="stat-num" id="stat-safe">0</div>
+                    <div class="stat-label">Suitable</div>
+                </div>
+                <div class="stat-card stat-caution">
+                    <div class="stat-num" id="stat-caution">0</div>
+                    <div class="stat-label">Caution</div>
+                </div>
+                <div class="stat-card stat-blocked">
+                    <div class="stat-num" id="stat-blocked">0</div>
+                    <div class="stat-label">Do Not Fly</div>
+                </div>
+            </div>
+
+            <!-- ZONE BREAKDOWN -->
+            <div class="zone-summary">
+                <div class="zone-pill">
+                    <span><span class="dot dot-green"></span> Green Zone Checks</span>
+                    <strong id="zone-count-green">0</strong>
+                </div>
+                <div class="zone-pill">
+                    <span><span class="dot dot-yellow"></span> Yellow Zone Checks</span>
+                    <strong id="zone-count-yellow">0</strong>
+                </div>
+                <div class="zone-pill">
+                    <span><span class="dot dot-red"></span> Red Zone Checks</span>
+                    <strong id="zone-count-red">0</strong>
+                </div>
+            </div>
+
+            <!-- FILTER & ACTION BUTTONS -->
+            <div class="dash-toolbar">
+                <select id="filter-status" onchange="renderDashboard()">
+                    <option value="all">Filter: All Assessments</option>
+                    <option value="suitable">Only Suitable</option>
+                    <option value="caution">Only Caution</option>
+                    <option value="not-suitable">Only Do Not Fly</option>
+                </select>
+
+                <div class="dash-actions">
+                    <button type="button" class="dash-btn dash-btn-outline" onclick="exportLogsCSV()">
+                        ⬇️ Export CSV
+                    </button>
+                    <button type="button" class="dash-btn dash-btn-danger" onclick="clearAllLogs()">
+                        🗑️ Clear History
+                    </button>
+                </div>
+            </div>
+
+            <!-- FLIGHT LOG TABLE -->
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Location</th>
+                            <th>Drone</th>
+                            <th>Zone</th>
+                            <th>Wind / Gust</th>
+                            <th>Final Verdict</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-table-body">
+                        <!-- Rows inserted dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    © 2026 SAJ SkySafe | Know Before You Fly
+</footer>
+
+<!-- Leaflet Map JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// ==========================================
+// 0. TAB SWITCHING LOGIC
+// ==========================================
+function switchTab(tabName) {
+    document.getElementById("view-assessment").classList.remove("active");
+    document.getElementById("view-dashboard").classList.remove("active");
+    document.getElementById("tab-assessment").classList.remove("active");
+    document.getElementById("tab-dashboard").classList.remove("active");
+
+    document.getElementById("view-" + tabName).classList.add("active");
+    document.getElementById("tab-" + tabName).classList.add("active");
+
+    if (tabName === "assessment") {
+        setTimeout(() => map.invalidateSize(), 100);
+    } else if (tabName === "dashboard") {
+        renderDashboard();
+    }
+}
+
+// ==========================================
+// 1. AIRSPACE MAP SETUP & ZONE DATA (INDIA)
+// ==========================================
+const airspaceZones = [
+    // Delhi NCR
+    { name: "Indira Gandhi International Airport (Delhi)", lat: 28.5562, lng: 77.1000, redKm: 5, yellowKm: 12 },
+    { name: "Hindon Airport (Ghaziabad)", lat: 28.7090, lng: 77.3600, redKm: 5, yellowKm: 12 },
+    { name: "Safdarjung Airport / Central Delhi (Restricted)", lat: 28.5845, lng: 77.2058, redKm: 5, yellowKm: 0 },
+    { name: "Noida International Airport (Jewar)", lat: 28.1740, lng: 77.6100, redKm: 5, yellowKm: 12 },
+
+    // Major Indian Airports
+    { name: "Chhatrapati Shivaji Maharaj Intl Airport (Mumbai)", lat: 19.0896, lng: 72.8656, redKm: 5, yellowKm: 12 },
+    { name: "Kempegowda International Airport (Bengaluru)", lat: 13.1986, lng: 77.7066, redKm: 5, yellowKm: 12 },
+    { name: "HAL Airport (Bengaluru)", lat: 12.9500, lng: 77.6682, redKm: 5, yellowKm: 12 },
+    { name: "Rajiv Gandhi International Airport (Hyderabad)", lat: 17.2403, lng: 78.4294, redKm: 5, yellowKm: 12 },
+    { name: "Chennai International Airport", lat: 12.9941, lng: 80.1709, redKm: 5, yellowKm: 12 },
+    { name: "Netaji Subhas Chandra Bose Intl Airport (Kolkata)", lat: 22.6520, lng: 88.4463, redKm: 5, yellowKm: 12 },
+    { name: "Sardar Vallabhbhai Patel Intl Airport (Ahmedabad)", lat: 23.0732, lng: 72.6347, redKm: 5, yellowKm: 12 },
+    { name: "Pune International Airport", lat: 18.5822, lng: 73.9197, redKm: 5, yellowKm: 12 },
+    { name: "Jaipur International Airport", lat: 26.8242, lng: 75.8122, redKm: 5, yellowKm: 12 },
+    { name: "Chaudhary Charan Singh Intl Airport (Lucknow)", lat: 26.7606, lng: 80.8893, redKm: 5, yellowKm: 12 },
+    { name: "Shaheed Bhagat Singh Intl Airport (Chandigarh)", lat: 30.6735, lng: 76.7885, redKm: 5, yellowKm: 12 },
+    { name: "Cochin International Airport (Kochi)", lat: 10.1520, lng: 76.4019, redKm: 5, yellowKm: 12 },
+    { name: "Goa International Airport (Dabolim)", lat: 15.3800, lng: 73.8314, redKm: 5, yellowKm: 12 },
+    { name: "Manohar International Airport (Mopa, Goa)", lat: 15.7310, lng: 73.8682, redKm: 5, yellowKm: 12 },
+    { name: "Lokpriya Gopinath Bordoloi Intl Airport (Guwahati)", lat: 26.1061, lng: 91.5859, redKm: 5, yellowKm: 12 },
+    { name: "Jay Prakash Narayan Airport (Patna)", lat: 25.5913, lng: 85.0880, redKm: 5, yellowKm: 12 },
+    { name: "Biju Patnaik International Airport (Bhubaneswar)", lat: 20.2444, lng: 85.8178, redKm: 5, yellowKm: 12 },
+    { name: "Dr. Babasaheb Ambedkar Intl Airport (Nagpur)", lat: 21.0922, lng: 79.0472, redKm: 5, yellowKm: 12 },
+    { name: "Devi Ahilya Bai Holkar Airport (Indore)", lat: 22.7218, lng: 75.8011, redKm: 5, yellowKm: 12 },
+    { name: "Raja Bhoj Airport (Bhopal)", lat: 23.2875, lng: 77.3374, redKm: 5, yellowKm: 12 },
+    { name: "Sri Guru Ram Dass Jee Intl Airport (Amritsar)", lat: 31.7096, lng: 74.7973, redKm: 5, yellowKm: 12 },
+    { name: "Sheikh ul-Alam Intl Airport (Srinagar)", lat: 33.9871, lng: 74.7743, redKm: 5, yellowKm: 12 },
+    { name: "Lal Bahadur Shastri Intl Airport (Varanasi)", lat: 25.4524, lng: 82.8593, redKm: 5, yellowKm: 12 },
+    { name: "Jolly Grant Airport (Dehradun)", lat: 30.1897, lng: 78.1803, redKm: 5, yellowKm: 12 },
+    { name: "Surat International Airport", lat: 21.1141, lng: 72.7418, redKm: 5, yellowKm: 12 }
+];
+
+const map = L.map("airspace-map").setView([28.6139, 77.2090], 10);
+
+// Esri World Street Map (Works cleanly on local file:/// without API key)
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19,
+    attribution: "Tiles &copy; Esri"
+}).addTo(map);
+
+airspaceZones.forEach(z => {
+    if (z.yellowKm > 0) {
+        L.circle([z.lat, z.lng], {
+            radius: z.yellowKm * 1000,
+            color: "#ffd166",
+            weight: 1.5,
+            fillColor: "#ffd166",
+            fillOpacity: 0.16
+        }).addTo(map).bindPopup(`<strong>Yellow Zone (5–12 km)</strong><br>${z.name}`);
+    }
+});
+
+airspaceZones.forEach(z => {
+    L.circle([z.lat, z.lng], {
+        radius: z.redKm * 1000,
+        color: "#ff4d4d",
+        weight: 2,
+        fillColor: "#ff4d4d",
+        fillOpacity: 0.30
+    }).addTo(map).bindPopup(`<strong>Red Zone (0–5 km)</strong><br>${z.name}`);
+});
+
+let userMarker = null;
+let selectedLat = null;
+let selectedLng = null;
+let selectedPlaceName = "";
+
+// Reset saved pin when user types a new location
+document.getElementById("location").addEventListener("input", function() {
+    selectedLat = null;
+    selectedLng = null;
+    selectedPlaceName = "";
+});
+
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+function evaluateMapLocation(lat, lng, labelText = "") {
+    selectedLat = lat;
+    selectedLng = lng;
+    selectedPlaceName = labelText || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+
+    if (userMarker) {
+        map.removeLayer(userMarker);
+    }
+
+    userMarker = L.marker([lat, lng]).addTo(map);
+
+    let detectedZone = "green";
+    let nearestZone = null;
+    let minDistance = Infinity;
+    let triggerZone = null;
+
+    for (const z of airspaceZones) {
+        const dist = getDistanceKm(lat, lng, z.lat, z.lng);
+
+        if (dist < minDistance) {
+            minDistance = dist;
+            nearestZone = z;
+        }
+
+        if (dist <= z.redKm) {
+            detectedZone = "red";
+            triggerZone = { name: z.name, dist: dist };
+            break;
+        } else if (z.yellowKm > 0 && dist <= z.yellowKm) {
+            detectedZone = "yellow";
+            if (!triggerZone || dist < triggerZone.dist) {
+                triggerZone = { name: z.name, dist: dist };
+            }
+        }
+    }
+
+    document.getElementById("zone").value = detectedZone;
+
+    const statusBox = document.getElementById("map-zone-status");
+    const coordsText = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    const placePrefix = labelText ? `<strong>${escapeHTML(labelText)}</strong> (${coordsText})<br>` : `<strong>Selected Point:</strong> ${coordsText}<br>`;
+
+    if (detectedZone === "red") {
+        statusBox.className = "not-suitable";
+        statusBox.innerHTML = `${placePrefix}🔴 <strong>RED ZONE DETECTED</strong> — Within ${triggerZone.dist.toFixed(1)} km of <strong>${escapeHTML(triggerZone.name)}</strong>. No drone flight permitted without special Central Govt authorisation.`;
+        userMarker.bindPopup("<strong>🔴 Red Zone</strong><br>No-Fly Area").openPopup();
+    } else if (detectedZone === "yellow") {
+        statusBox.className = "caution";
+        statusBox.innerHTML = `${placePrefix}🟡 <strong>YELLOW ZONE DETECTED</strong> — ${triggerZone.dist.toFixed(1)} km from <strong>${escapeHTML(triggerZone.name)}</strong>. Controlled airspace; ATC permission required.`;
+        userMarker.bindPopup("<strong>🟡 Yellow Zone</strong><br>Permission Required").openPopup();
+    } else {
+        statusBox.className = "suitable";
+        statusBox.innerHTML = `${placePrefix}🟢 <strong>GREEN ZONE DETECTED</strong> — Nearest tracked airport/zone is <strong>${escapeHTML(nearestZone.name)}</strong> (${minDistance.toFixed(1)} km away). Standard DGCA rules apply (up to 400 ft AGL).`;
+        userMarker.bindPopup("<strong>🟢 Green Zone</strong><br>Open Airspace").openPopup();
+    }
+}
+
+map.on("click", function(e) {
+    evaluateMapLocation(e.latlng.lat, e.latlng.lng);
+});
+
+// Unified 3-step Indian location search (used by both Map & Assessment)
+async function findCoordinates(query) {
+    // 1. ArcGIS India (colleges, landmarks, sectors)
+    try {
+        const url1 = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(query)}&countryCode=IND&f=json&maxLocations=1`;
+        const res1 = await fetch(url1);
+        if (res1.ok) {
+            const data1 = await res1.json();
+            if (data1.candidates && data1.candidates.length > 0 && data1.candidates[0].score > 60) {
+                return {
+                    lat: data1.candidates[0].location.y,
+                    lng: data1.candidates[0].location.x,
+                    name: data1.candidates[0].address
+                };
+            }
+        }
+    } catch (e) {}
+
+    // 2. Nominatim (OpenStreetMap — universities & local places)
+    try {
+        const url2 = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(query)}`;
+        const res2 = await fetch(url2);
+        if (res2.ok) {
+            const data2 = await res2.json();
+            if (data2 && data2.length > 0) {
+                return {
+                    lat: parseFloat(data2[0].lat),
+                    lng: parseFloat(data2[0].lon),
+                    name: data2[0].display_name.split(",").slice(0, 3).join(", ")
+                };
+            }
+        }
+    } catch (e) {}
+
+    // 3. Fallback: Open-Meteo (last word / city name)
+    try {
+        const words = query.split(/[\s,]+/).filter(Boolean);
+        const cityGuess = words[words.length - 1];
+        const url3 = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityGuess)}&count=1&language=en&format=json`;
+        const res3 = await fetch(url3);
+        if (res3.ok) {
+            const data3 = await res3.json();
+            if (data3.results && data3.results.length > 0) {
+                const p = data3.results[0];
+                return {
+                    lat: p.latitude,
+                    lng: p.longitude,
+                    name: `${p.name}, ${p.country}`
+                };
+            }
+        }
+    } catch (e) {}
+
+    return null;
+}
+
+async function searchLocationOnMap() {
+    const loc = document.getElementById("location").value.trim();
+    const statusBox = document.getElementById("map-zone-status");
+
+    if (!loc) {
+        statusBox.className = "not-suitable";
+        statusBox.textContent = "Please enter a city or area in Section 01 first.";
+        return;
+    }
+
+    statusBox.className = "";
+    statusBox.textContent = "Searching location on map...";
+
+    const result = await findCoordinates(loc);
+
+    if (result) {
+        map.setView([result.lat, result.lng], 14);
+        evaluateMapLocation(result.lat, result.lng, result.name);
+    } else {
+        statusBox.className = "not-suitable";
+        statusBox.textContent = "Location not found. Try a nearby city name (e.g. Meerut) or click directly on the map.";
+    }
+}
+
+function useMyLocation() {
+    const statusBox = document.getElementById("map-zone-status");
+
+    if (!navigator.geolocation) {
+        statusBox.className = "not-suitable";
+        statusBox.textContent = "Geolocation is not supported by your browser.";
+        return;
+    }
+
+    statusBox.className = "";
+    statusBox.textContent = "Fetching your GPS location...";
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            map.setView([lat, lng], 13);
+            evaluateMapLocation(lat, lng, "Your GPS Location");
+        },
+        function() {
+            statusBox.className = "not-suitable";
+            statusBox.textContent = "Unable to access GPS. Please allow location permission or click on the map.";
+        }
+    );
+}
+
+// ==========================================
+// 2. DASHBOARD STORAGE & RENDERING LOGIC
+// ==========================================
+const STORAGE_KEY = "saj_skysafe_logs";
+
+function getLogs() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function saveLog(entry) {
+    const logs = getLogs();
+    logs.unshift(entry);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+}
+
+function deleteLog(id) {
+    const logs = getLogs().filter(item => item.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    renderDashboard();
+}
+
+function clearAllLogs() {
+    if (getLogs().length === 0) return;
+    if (confirm("Are you sure you want to clear all saved flight assessments?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderDashboard();
+    }
+}
+
+function renderDashboard() {
+    const logs = getLogs();
+    const filter = document.getElementById("filter-status").value;
+
+    const total = logs.length;
+    const safe = logs.filter(l => l.finalClass === "suitable").length;
+    const caution = logs.filter(l => l.finalClass === "caution").length;
+    const blocked = logs.filter(l => l.finalClass === "not-suitable").length;
+
+    document.getElementById("stat-total").textContent = total;
+    document.getElementById("stat-safe").textContent = safe;
+    document.getElementById("stat-caution").textContent = caution;
+    document.getElementById("stat-blocked").textContent = blocked;
+
+    document.getElementById("zone-count-green").textContent = logs.filter(l => l.zone === "green").length;
+    document.getElementById("zone-count-yellow").textContent = logs.filter(l => l.zone === "yellow").length;
+    document.getElementById("zone-count-red").textContent = logs.filter(l => l.zone === "red").length;
+
+    const filtered = filter === "all" ? logs : logs.filter(l => l.finalClass === filter);
+    const tbody = document.getElementById("dashboard-table-body");
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    No flight assessments found. Run a check in the "Pre-Flight Check" tab to see it logged here.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(log => {
+        const zoneBadgeClass = log.zone === "green" ? "badge-green" : log.zone === "yellow" ? "badge-yellow" : "badge-red";
+        const statusBadgeClass = log.finalClass === "suitable" ? "badge-green" : log.finalClass === "caution" ? "badge-yellow" : "badge-red";
+
+        return `
+            <tr>
+                <td>${escapeHTML(log.timestamp)}</td>
+                <td>${escapeHTML(log.location)}</td>
+                <td>${escapeHTML(log.drone)}</td>
+                <td><span class="badge ${zoneBadgeClass}">${escapeHTML(log.zone.toUpperCase())}</span></td>
+                <td>${escapeHTML(log.wind)} / ${escapeHTML(log.gust)} km/h</td>
+                <td><span class="badge ${statusBadgeClass}">${escapeHTML(log.finalStatus)}</span></td>
+                <td><button type="button" class="del-row-btn" onclick="deleteLog(${log.id})">✕</button></td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function exportLogsCSV() {
+    const logs = getLogs();
+    if (logs.length === 0) {
+        alert("No logs to export yet.");
+        return;
+    }
+
+    const headers = ["Date & Time", "Location", "Drone", "Zone", "Wind (km/h)", "Gust (km/h)", "Temp (C)", "Final Verdict"];
+    const rows = logs.map(l => [
+        `"${l.timestamp}"`,
+        `"${l.location.replace(/"/g, '""')}"`,
+        `"${l.drone.replace(/"/g, '""')}"`,
+        `"${l.zone.toUpperCase()}"`,
+        l.wind,
+        l.gust,
+        l.temp,
+        `"${l.finalStatus}"`
+    ]);
+
+    const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "SAJ_SkySafe_Flight_Logs.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// ==========================================
+// 3. EXISTING SAJ SKYSAFE ASSESSMENT LOGIC
+// ==========================================
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+async function checkDetails() {
+
+    const location = document.getElementById("location").value.trim();
+    const drone = document.getElementById("drone").value.trim();
+
+    const maxWind = Number(document.getElementById("wind").value);
+    const maxGust = Number(document.getElementById("gust").value);
+
+    const zone = document.getElementById("zone").value;
+    const permission = document.getElementById("permission").value;
+
+    const message = document.getElementById("message");
+
+    if (
+        !location ||
+        !drone ||
+        document.getElementById("wind").value === "" ||
+        document.getElementById("gust").value === "" ||
+        !zone ||
+        !permission ||
+        !Number.isFinite(maxWind) ||
+        !Number.isFinite(maxGust) ||
+        maxWind <= 0 ||
+        maxGust <= 0
+    ) {
+        message.textContent = "Please enter all details correctly.";
+        return;
+    }
+
+    if (maxGust < maxWind) {
+        message.textContent =
+            "Maximum wind gust should not be lower than maximum wind speed.";
+        return;
+    }
+
+    message.textContent = "Checking airspace and weather data...";
+
+    try {
+
+        // WEATHER DATA (Use Map/GPS pin first, else unified 3-step search)
+        let lat = selectedLat;
+        let lng = selectedLng;
+        let placeName = selectedPlaceName || location;
+
+        if (lat === null || lng === null) {
+            const result = await findCoordinates(location);
+            if (!result) {
+                throw new Error("Location not found. Try clicking on the map or entering a nearby city.");
+            }
+            lat = result.lat;
+            lng = result.lng;
+            placeName = result.name;
+            map.setView([lat, lng], 13);
+            evaluateMapLocation(lat, lng, placeName);
+        }
+
+        const place = { latitude: lat, longitude: lng, name: placeName, country: "" };
+
+        const weatherURL =
+        `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation&wind_speed_unit=kmh&timezone=auto`;
+
+        const weatherResponse = await fetch(weatherURL);
+
+        if (!weatherResponse.ok) {
+            throw new Error("Weather service unavailable.");
+        }
+
+        const weatherData = await weatherResponse.json();
+
+        if (!weatherData.current) {
+            throw new Error("Weather data is unavailable.");
+        }
+
+        const weather = weatherData.current;
+
+        const wind = weather.wind_speed_10m;
+        const gust = weather.wind_gusts_10m;
+        const temperature = weather.temperature_2m;
+        const rain = weather.precipitation;
+
+        // WEATHER ASSESSMENT
+        let weatherStatus;
+
+        if (wind > maxWind || gust > maxGust) {
+            weatherStatus = "NOT SUITABLE";
+        }
+        else if (
+            wind >= maxWind * 0.8 ||
+            gust >= maxGust * 0.8 ||
+            rain > 0
+        ) {
+            weatherStatus = "CAUTION";
+        }
+        else {
+            weatherStatus = "SUITABLE";
+        }
+
+        // AIRSPACE ASSESSMENT
+        let airspaceStatus;
+        let airspaceClass;
+
+        if (zone === "red") {
+            airspaceStatus = "RESTRICTED ZONE";
+            airspaceClass = "not-suitable";
+        }
+        else if (zone === "yellow" && permission !== "yes") {
+            airspaceStatus = "PERMISSION NOT CONFIRMED";
+            airspaceClass = "not-suitable";
+        }
+        else if (zone === "yellow" && permission === "yes") {
+            airspaceStatus = "PERMISSION MARKED AS OBTAINED";
+            airspaceClass = "caution";
+        }
+        else {
+            airspaceStatus = "GREEN ZONE SELECTED";
+            airspaceClass = "suitable";
+        }
+
+        // COMBINED ASSESSMENT
+        let finalStatus;
+        let finalClass;
+        let finalExplanation;
+
+        if (zone === "red") {
+            finalStatus = "DO NOT FLY";
+            finalClass = "not-suitable";
+            finalExplanation =
+            "The selected airspace zone is Red. Do not fly unless the required special government authorisation applies.";
+        }
+        else if (zone === "yellow" && permission !== "yes") {
+            finalStatus = "DO NOT FLY YET";
+            finalClass = "not-suitable";
+            finalExplanation =
+            "Required permission has not been confirmed. Obtain and verify the applicable permission before flight.";
+        }
+        else if (weatherStatus === "NOT SUITABLE") {
+            finalStatus = "WEATHER NOT SUITABLE";
+            finalClass = "not-suitable";
+            finalExplanation =
+            "Weather conditions exceed the wind limits entered for this drone.";
+        }
+        else if (weatherStatus === "CAUTION") {
+            finalStatus = "PROCEED WITH CAUTION";
+            finalClass = "caution";
+            finalExplanation =
+            "Weather conditions need additional attention. Check actual conditions and all applicable safety requirements.";
+        }
+        else {
+            finalStatus = "CONDITIONS APPEAR SUITABLE";
+            finalClass = "suitable";
+            finalExplanation =
+            "The selected airspace information and entered weather limits show no warning in this basic assessment. Verify all official requirements before flight.";
+        }
+
+        const placeLabel = place.country ? `${place.name}, ${place.country}` : place.name;
+
+        // SAVE TO DASHBOARD LOGS AUTOMATICALLY
+        saveLog({
+            id: Date.now(),
+            timestamp: new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }),
+            location: placeLabel,
+            drone: drone,
+            zone: zone,
+            wind: wind,
+            gust: gust,
+            temp: temperature,
+            finalStatus: finalStatus,
+            finalClass: finalClass
+        });
+
+        // DISPLAY RESULTS
+        const safeLocation = escapeHTML(placeLabel);
+        const safeDrone = escapeHTML(drone);
+
+        const zoneName = {
+            green: "Green Zone",
+            yellow: "Yellow Zone",
+            red: "Red Zone"
+        }[zone];
+
+        const permissionName = {
+            yes: "Yes",
+            no: "No",
+            unsure: "Not Sure"
+        }[permission];
+
+        message.innerHTML = `
+
+            <h2>🛡️ SAJ SkySafe Results</h2>
+
+            <div class="result-section">
+                <h2>Flight Information</h2>
+                <div class="result-box">
+                    <p><strong>Location:</strong> ${safeLocation}</p>
+                    <p><strong>Drone:</strong> ${safeDrone}</p>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>Airspace Safety Report</h2>
+                <div class="result-box">
+                    <p><strong>Selected Zone:</strong> ${zoneName}</p>
+                    <p><strong>Permission Status:</strong> ${permissionName}</p>
+                    <p><strong>Airspace Assessment:</strong> ${airspaceStatus}</p>
+                </div>
+
+                <h3 class="assessment-status ${airspaceClass}">
+                    ${airspaceStatus}
+                </h3>
+            </div>
+
+            <div class="result-section">
+                <h2>🌤️ Weather Dashboard</h2>
+                <div class="weather-grid">
+                    <div class="weather-card">
+                        <h3>🌡️ ${temperature} °C</h3>
+                        <p>Temperature</p>
+                    </div>
+                    <div class="weather-card">
+                        <h3>💨 ${wind} km/h</h3>
+                        <p>Wind Speed</p>
+                    </div>
+                    <div class="weather-card">
+                        <h3>🌬️ ${gust} km/h</h3>
+                        <p>Wind Gust</p>
+                    </div>
+                    <div class="weather-card">
+                        <h3>🌧️ ${rain} mm</h3>
+                        <p>Precipitation</p>
+                    </div>
+                </div>
+
+                <h3 class="assessment-status ${
+                    weatherStatus === "SUITABLE"
+                    ? "suitable"
+                    : weatherStatus === "CAUTION"
+                    ? "caution"
+                    : "not-suitable"
+                }">
+                    Weather Assessment: ${weatherStatus}
+                </h3>
+
+                <p><strong>Weather Time:</strong> ${escapeHTML(weather.time)}</p>
+            </div>
+
+            <div class="result-section">
+                <h2>🚁 Combined Flight Assessment</h2>
+                <h3 class="assessment-status ${finalClass}">
+                    ${finalStatus}
+                </h3>
+                <div class="result-box">
+                    ${finalExplanation}
+                </div>
+            </div>
+
+            <p class="info-note">
+                ✅ This assessment has been saved to your <strong>Flight Dashboard</strong>.
+            </p>
+
+            <p class="info-note">
+                Important: Airspace zone and permission details are
+                based on map estimates or manual entry. This system does not
+                verify official live airspace data or permission validity.
+                Weather information is model-based and may differ
+                from actual local conditions. This assessment is
+                informational only and is NOT an official flight
+                clearance or guarantee of flight safety.
+            </p>
+
+        `;
+
+    }
+    catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+}
+
+// ==========================================
+// 4. AUTO-SEED 500 DEMO FLIGHT CHECKS
+// ==========================================
+function seedDemoLogs() {
+    if (localStorage.getItem("saj_demo_seeded_v1")) return;
+
+    const existingLogs = getLogs();
+
+    const greenPlaces = [
+        "Meerut, UP", "IIMT University, Meerut", "Greater Noida, UP", "Rohini, Delhi",
+        "Faridabad, Haryana", "Sonipat, Haryana", "Panipat, Haryana", "Alwar, Rajasthan",
+        "Lonavala, Maharashtra", "Mysuru, Karnataka", "Rishikesh, Uttarakhand",
+        "Agra, UP", "Kanpur, UP", "Udaipur, Rajasthan", "Jodhpur, Rajasthan"
+    ];
+    const yellowPlaces = [
+        "Indirapuram, Ghaziabad", "Noida Sector 62, UP", "Gurugram Cyber City, Haryana",
+        "Dwarka Sector 12, Delhi", "Vasant Kunj, Delhi", "Bandra, Mumbai",
+        "Whitefield, Bengaluru", "Hitech City, Hyderabad", "Salt Lake, Kolkata",
+        "Viman Nagar, Pune", "Malviya Nagar, Jaipur", "Gomti Nagar, Lucknow"
+    ];
+    const redPlaces = [
+        "IGI Airport Perimeter, Delhi", "India Gate / Central Delhi", "Hindon Airbase Area, Ghaziabad",
+        "Safdarjung Enclave, Delhi", "Mumbai Airport Zone, Maharashtra", "HAL Airport Area, Bengaluru",
+        "Chennai Airport Perimeter, TN", "Jaipur Airport Zone, Rajasthan"
+    ];
+
+    const drones = [
+        "DJI Mini 4 Pro", "DJI Air 3", "DJI Mavic 3 Pro", "DJI Avata 2",
+        "Custom F450 Quadcopter", "IdeaForge Q6", "Autel EVO Lite+", "DIY Hexacopter"
+    ];
+
+    const demoLogs = [];
+    const now = Date.now();
+
+    for (let i = 0; i < 500; i++) {
+        const rand = Math.random();
+        let zone, location, finalStatus, finalClass;
+        const wind = +(Math.random() * 26 + 3).toFixed(1);
+        const gust = +(wind + Math.random() * 10 + 2).toFixed(1);
+        const temp = +(Math.random() * 20 + 16).toFixed(1);
+
+        if (rand < 0.52) {
+            // ~260 Green Zone
+            zone = "green";
+            location = greenPlaces[i % greenPlaces.length];
+            if (wind > 24 || gust > 34) {
+                finalStatus = "WEATHER NOT SUITABLE";
+                finalClass = "not-suitable";
+            } else if (wind > 18) {
+                finalStatus = "PROCEED WITH CAUTION";
+                finalClass = "caution";
+            } else {
+                finalStatus = "CONDITIONS APPEAR SUITABLE";
+                finalClass = "suitable";
+            }
+        } else if (rand < 0.81) {
+            // ~145 Yellow Zone
+            zone = "yellow";
+            location = yellowPlaces[i % yellowPlaces.length];
+            if (Math.random() < 0.55) {
+                finalStatus = "PROCEED WITH CAUTION";
+                finalClass = "caution";
+            } else {
+                finalStatus = "DO NOT FLY YET";
+                finalClass = "not-suitable";
+            }
+        } else {
+            // ~95 Red Zone
+            zone = "red";
+            location = redPlaces[i % redPlaces.length];
+            finalStatus = "DO NOT FLY";
+            finalClass = "not-suitable";
+        }
+
+        const pastTime = new Date(now - (i * 3600 * 1000 * 3) - Math.floor(Math.random() * 1000000));
+        demoLogs.push({
+            id: now - i - 1000,
+            timestamp: pastTime.toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }),
+            location: location,
+            drone: drones[i % drones.length],
+            zone: zone,
+            wind: wind,
+            gust: gust,
+            temp: temp,
+            finalStatus: finalStatus,
+            finalClass: finalClass
+        });
+    }
+
+    const combined = [...existingLogs, ...demoLogs];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(combined));
+    localStorage.setItem("saj_demo_seeded_v1", "true");
+}
+
+// Initial dashboard load
+seedDemoLogs();
+renderDashboard();
+
+</script>
+
+</body>
+</html>
